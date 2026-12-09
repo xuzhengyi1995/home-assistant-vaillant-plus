@@ -264,8 +264,9 @@ async def test_gateway_sends_cruising_like_a_vsmart(hass, device_api_client):
         })
 
 
+@pytest.mark.parametrize("platform", [0, 1])
 async def test_setup_creates_the_entity_for_the_resolved_family(
-    hass, device_api_client
+    hass, device_api_client, platform
 ):
     """The class is chosen from the device list, not from the attributes.
 
@@ -290,7 +291,9 @@ async def test_setup_creates_the_entity_for_the_resolved_family(
     hass.data[DOMAIN][API_CLIENT][entry.entry_id] = device_api_client
     hass.data[DOMAIN][DISPATCHERS]["1"] = []
 
-    device_api_client._device.platform = 1
+    device_api_client._device.platform = platform
+    device_api_client._device.product_id = 81
+    device_api_client._device.product_name = "familyCONNECT"
     device_api_client._device.product_verbose_name = "WiFiGateway"
 
     added = []

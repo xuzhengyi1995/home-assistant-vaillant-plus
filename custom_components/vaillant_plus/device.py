@@ -21,13 +21,11 @@ from typing import Any
 
 _LOGGER = logging.getLogger(__name__)
 
-# `verboseName` for a gateway. Only used when the cloud omits `platform`,
-# which no observed response does - see `resolve_device_type`.
+# `verboseName` identifies a gateway even when it reports `platform=0`.
 _GATEWAY_VERBOSE_NAME = "WiFiGateway"
 
-# Observed values of the `platform` field, which is a family flag rather than
-# a per-SKU identifier: a vSMART (productId 75) reports 0, a gateway
-# (productId 81) reports 1.
+# A vSMART (productId 75) reports 0. Gateways (productId 81) have been
+# observed reporting both 0 and 1, so 0 alone cannot rule out a gateway.
 _PLATFORM_VSMART = 0
 _PLATFORM_GATEWAY = 1
 
@@ -53,21 +51,14 @@ def resolve_device_type(device: Any) -> VaillantDeviceType:
     """
     platform = getattr(device, "platform", None)
 
-    if platform == _PLATFORM_GATEWAY:
+    if (
+        getattr(device, "product_verbose_name", None) == _GATEWAY_VERBOSE_NAME
+        or platform == _PLATFORM_GATEWAY
+    ):
         return VaillantDeviceType.GATEWAY
 
     if platform == _PLATFORM_VSMART:
         return VaillantDeviceType.VSMART
-
-    # `platform` is the reliable signal and every observed response carries
-    # it. Fall back to the verbose name only if a response ever omits it.
-    if getattr(device, "product_verbose_name", None) == _GATEWAY_VERBOSE_NAME:
-        _LOGGER.debug(
-            "Device %s has no platform field; resolved as a gateway by its"
-            " verbose name",
-            getattr(device, "id", None),
-        )
-        return VaillantDeviceType.GATEWAY
 
     _LOGGER.warning(
         "Unrecognised Vaillant product family, treating it as a vSMART"

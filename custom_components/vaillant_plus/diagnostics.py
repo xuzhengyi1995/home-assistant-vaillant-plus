@@ -82,12 +82,9 @@ async def async_get_config_entry_diagnostics(
             "product_id": device.product_id,
             "product_name": device.product_name,
             "product_verbose_name": device.product_verbose_name,
-            # The product family the cloud puts this device in: 0 for a vSMART
-            # thermostat, 1 for a familyCONNECT gateway. This is what tells the
-            # two apart without inferring it from which attributes happen to
-            # arrive, so it is the first thing to look at in a report about an
-            # unsupported device. `getattr` because it only exists from
-            # vaillant-plus-cn-api 2.1.0 on.
+            # Gateways report either 0 or 1; vSMART also reports 0. Interpret
+            # this alongside product_verbose_name, not as an exclusive type.
+            # Only exposed from vaillant-plus-cn-api 2.1.0 on.
             "platform": getattr(device, "platform", None),
             # Set when the device fronts other appliances, as a gateway does
             # for the boiler behind it.

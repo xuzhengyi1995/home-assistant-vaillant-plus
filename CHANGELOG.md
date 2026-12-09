@@ -1,6 +1,9 @@
 # Changelog
 
 <!--next-version-placeholder-->
+## Unreleased
+* Fix familyCONNECT gateways reporting `platform=0` being misidentified as vSMART thermostats. The `WiFiGateway` product name now takes precedence, restoring boiler flow temperature control instead of room temperature control. Restart Home Assistant after installing the fix; entity IDs do not change.
+
 ## v2.0.0 (2026-11-22)
 * **First stable release of 2.0.** It contains everything from [v2.0.0-beta.1](#v200-beta1-2026-11-21) and [v2.0.0-beta.2](#v200-beta2-2026-11-22) below, with no changes since beta.2. **Read v2.0.0-beta.1 before upgrading from v1.5.1:** the climate and water heater entities are renamed (entity ids do not change), familyCONNECT gateways get central heating control, and vSMART owners see changes too.
 * Verified on a vSMART Pro by the maintainer, and on a familyCONNECT VC 100p CN with a turboTEC plus by [@Archie87](https://github.com/Archie87) (#62).

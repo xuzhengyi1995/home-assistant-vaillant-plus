@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import logging
 
+import pytest
+
 from vaillant_plus_cn_api import Device
 
 from custom_components.vaillant_plus.device import (
@@ -40,12 +42,24 @@ def test_vsmart_resolves_from_platform_zero():
     assert resolve_device_type(_device(platform=0)) is VaillantDeviceType.VSMART
 
 
-def test_gateway_resolves_from_platform_one():
-    """A gateway reports platform 1, productId 81."""
+@pytest.mark.parametrize("verbose_name", ["WiFiGateway", None])
+def test_gateway_resolves_from_platform_one(verbose_name):
+    """Platform 1 still identifies a gateway without a verbose name."""
     device = _device(
         platform=1,
         product_id=81,
         product_name="智能网关",
+        product_verbose_name=verbose_name,
+    )
+    assert resolve_device_type(device) is VaillantDeviceType.GATEWAY
+
+
+def test_gateway_verbose_name_takes_precedence_over_platform_zero():
+    """A real familyCONNECT reports platform 0, just like a vSMART."""
+    device = _device(
+        platform=0,
+        product_id=81,
+        product_name="familyCONNECT",
         product_verbose_name="WiFiGateway",
     )
     assert resolve_device_type(device) is VaillantDeviceType.GATEWAY
